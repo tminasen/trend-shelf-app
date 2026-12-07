@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.wrangler/
+.void/
+.env
+.env.*
+!.env.example
+.dev.vars
+*.log
+.DS_Store
+coverage/
+build/
+.react-router/
+.cloudflare/
+.void-wrangler.jsonc
+
+# 記事は非公開リポジトリに置く。ローカルで試すために置いた記事をコミットしないようにする
+content/digests/*.md
