@@ -50,7 +50,7 @@ pnpm dev
 - アプリ本体の `vite.config.ts`（Void・React Router のプラグイン入り）は Storybook では使えないため、Storybook は専用の `.storybook/vite.config.ts`（Tailwind CSS だけ）で動かします
 - ページのストーリーは `createRoutesStub` で loader の代わりにテストデータを渡しています
 - 目次は画面幅で出し分けているので、モバイル用はモバイル幅、デスクトップ用はデスクトップ幅で表示します
-- Storybook はデプロイしません
+- main にマージすると `Deploy Storybook to GitHub Pages` ワークフローが Storybook を GitHub Pages（https://tminasen.github.io/trend-shelf-app/ 、誰でも見られる）に公開します。リポジトリの Settings → Pages で、Source を「GitHub Actions」にしておく必要があります
 
 ## ディレクトリ構成
 
@@ -85,6 +85,8 @@ PR と main への push で動きます。
 | `lint / typecheck / test / build` | 各スクリプトを実行（ビルドは記事 0 件の状態で行う） |
 | `secret scan (gitleaks)` | シークレットの混入を検査 |
 | `no article files` | `content/digests/*.md` がコミットされていないことを確認 |
+
+Storybook の公開は別のワークフロー（`.github/workflows/storybook-pages.yml`）で、main への push と手動実行で動きます。
 
 依存の更新は Dependabot（`.github/dependabot.yml`）が毎週 PR を作ります。
 
