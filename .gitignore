@@ -13,6 +13,7 @@ build/
 .react-router/
 .cloudflare/
 .void-wrangler.jsonc
+storybook-static/
 
 # 記事は非公開リポジトリに置く。ローカルで試すために置いた記事をコミットしないようにする
 content/digests/*.md
