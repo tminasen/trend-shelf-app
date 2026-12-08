@@ -38,16 +38,31 @@ pnpm dev
 | `pnpm run typecheck` | React Router 型生成と TypeScript 型チェック |
 | `pnpm run test` | Vitest による単体・結合テスト |
 | `pnpm run build` | 本番向けビルド（`react-router build`） |
+| `pnpm storybook` | Storybook を起動（http://localhost:6006） |
+| `pnpm run build-storybook` | Storybook を静的ビルド（`storybook-static/` に出力、コミットはされません） |
+
+### Storybook
+
+コンポーネントとページの見た目を、記事なしで確かめるためのものです。
+
+- ストーリーの文言・データはすべてテスト用のダミーです（「テスト見出し1」「これはStorybook用のテスト本文です。実在の記事ではありません。」など）。実在の記事・サービス名・他者の文章や画像は使いません。リンクは例示用の予約ドメイン `example.com` にしています
+- テストデータは `app/stories/fixtures.ts` にまとめています。部品のストーリーは各コンポーネントの横（`app/components/*.stories.tsx`）、記事本文とページのストーリーは `app/stories/` にあります
+- アプリ本体の `vite.config.ts`（Void・React Router のプラグイン入り）は Storybook では使えないため、Storybook は専用の `.storybook/vite.config.ts`（Tailwind CSS だけ）で動かします
+- ページのストーリーは `createRoutesStub` で loader の代わりにテストデータを渡しています
+- 目次は画面幅で出し分けているので、モバイル用はモバイル幅、デスクトップ用はデスクトップ幅で表示します
+- main にマージすると `Deploy Storybook to GitHub Pages` ワークフローが Storybook を GitHub Pages（https://tminasen.github.io/trend-shelf-app/ 、誰でも見られる）に公開します。リポジトリの Settings → Pages で、Source を「GitHub Actions」にしておく必要があります
 
 ## ディレクトリ構成
 
 ```text
+.storybook/         # Storybook の設定（専用の Vite 設定を含む）
 app/
   assets/icons/     # SVG アイコンアセット
-  components/       # ヘッダー・フッター・バッジ・カード・目次・ページャー
+  components/       # ヘッダー・フッター・バッジ・カード・目次・ページャー（と各ストーリー）
   lib/digest/       # 日付解析・メタ抽出・Markdown 変換・リポジトリ
   lib/pwa/          # Service Worker の登録
   routes/           # ルート定義（一覧 `/`, 記事 `/digests/:date`）
+  stories/          # Storybook のテストデータ、記事本文・ページのストーリー
   app.css           # Tailwind CSS v4 テーマ定義・記事本文スタイル
   entry.server.tsx  # Cloudflare Workers 向け SSR エントリー
   root.tsx          # ルートレイアウト・Web フォント・エラーバウンダリ
@@ -70,6 +85,8 @@ PR と main への push で動きます。
 | `lint / typecheck / test / build` | 各スクリプトを実行（ビルドは記事 0 件の状態で行う） |
 | `secret scan (gitleaks)` | シークレットの混入を検査 |
 | `no article files` | `content/digests/*.md` がコミットされていないことを確認 |
+
+Storybook の公開は別のワークフロー（`.github/workflows/storybook-pages.yml`）で、main への push と手動実行で動きます。
 
 依存の更新は Dependabot（`.github/dependabot.yml`）が毎週 PR を作ります。
 
