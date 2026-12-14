@@ -26,20 +26,20 @@
   },
   "devDependencies": {
     "@react-router/dev": "^7.18.7",
-    "@storybook/react-vite": "^11.0.2",
+    "@storybook/react-vite": "^11.0.4",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "jsdom": "^31.0.1",
-    "oxlint": "^1.96.0",
-    "storybook": "^11.0.2",
+    "jsdom": "^31.2.0",
+    "oxlint": "^1.97.0",
+    "storybook": "^11.0.4",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2",
-    "void": "^1.13.1"
+    "void": "^1.14.0"
   }
 }
