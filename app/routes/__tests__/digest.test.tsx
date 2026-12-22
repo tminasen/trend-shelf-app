@@ -4,6 +4,7 @@ import { createRoutesStub } from "react-router";
 import { afterEach, describe, expect, test } from "vitest";
 import { renderDigestMarkdown } from "../../lib/digest/markdown";
 import { findDigestWithNeighbors } from "../../lib/digest/repository";
+import { READ_DIGESTS_STORAGE_KEY } from "../../lib/read-status/store";
 import DigestPage, {
   createDigestLoader,
   type DigestPageLoaderData,
@@ -65,7 +66,10 @@ function renderDigestPage(
   return render(<Stub initialEntries={[path]} />);
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 describe("DigestPage route", () => {
   // T24
@@ -140,6 +144,66 @@ describe("DigestPage route", () => {
     expect(
       screen.queryByRole("link", { name: /まだありません/ }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("DigestPage read status (MTH-146)", () => {
+  function renderSample(iso: string = "2026-12-04") {
+    const { rawMarkdown, ...detail } = findDigestWithNeighbors(SAMPLE_MODULES, iso)!;
+    renderDigestPage({
+      detail,
+      rendered: renderDigestMarkdown(rawMarkdown),
+      todayIso: TODAY_ISO,
+    });
+  }
+
+  test("should save the digest date as read when the page is opened", async () => {
+    // When
+    renderSample("2026-12-04");
+
+    // Then
+    const toggle = await screen.findByRole("button", { name: "未読に戻す" });
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(JSON.parse(localStorage.getItem(READ_DIGESTS_STORAGE_KEY)!)).toEqual([
+      "2026-12-04",
+    ]);
+  });
+
+  test("should mark the digest as unread and read again with the toggle", async () => {
+    // Given
+    renderSample("2026-12-04");
+    const toggle = await screen.findByRole("button", { name: "未読に戻す" });
+
+    // When (mark unread)
+    fireEvent.click(toggle);
+
+    // Then
+    expect(screen.getByRole("button", { name: "既読にする" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    expect(JSON.parse(localStorage.getItem(READ_DIGESTS_STORAGE_KEY)!)).toEqual([]);
+
+    // When (mark read again)
+    fireEvent.click(screen.getByRole("button", { name: "既読にする" }));
+
+    // Then
+    expect(screen.getByRole("button", { name: "未読に戻す" })).toBeInTheDocument();
+  });
+
+  test("should keep dates that were already read", async () => {
+    // Given
+    localStorage.setItem(READ_DIGESTS_STORAGE_KEY, '["2026-11-30"]');
+
+    // When
+    renderSample("2026-12-04");
+    await screen.findByRole("button", { name: "未読に戻す" });
+
+    // Then
+    expect(JSON.parse(localStorage.getItem(READ_DIGESTS_STORAGE_KEY)!)).toEqual([
+      "2026-11-30",
+      "2026-12-04",
+    ]);
   });
 });
 

@@ -61,6 +61,7 @@ app/
   components/       # ヘッダー・フッター・バッジ・カード・目次・ページャー（と各ストーリー）
   lib/digest/       # 日付解析・メタ抽出・Markdown 変換・リポジトリ
   lib/pwa/          # Service Worker の登録
+  lib/read-status/  # 既読の記録（localStorage）
   routes/           # ルート定義（一覧 `/`, 記事 `/digests/:date`）
   stories/          # Storybook のテストデータ、記事本文・ページのストーリー
   app.css           # Tailwind CSS v4 テーマ定義・記事本文スタイル
@@ -75,6 +76,15 @@ content/
   digests/          # ビルド時に記事が差し込まれる場所（このリポジトリでは空）
 void.config.ts      # Worker 名と workers.dev の公開設定
 ```
+
+## 既読
+
+記事ページを開くと、その日付を既読として記録し、一覧のカードに「既読」バッジを出します。記事ページのボタンで未読に戻せます。
+
+- 既読はブラウザの localStorage（キー `trend-shelf:read-digests`、値は日付の JSON 配列）にだけ保存します。サーバーには何も送りません
+- 端末やブラウザをまたいでは共有されません（PWA と PC のブラウザは別々）。ブラウザのデータを消すと既読も消えます
+- サーバー描画では localStorage が読めないので、いったん未読として描き、ブラウザで読み込んだあとに既読を反映します（`useSyncExternalStore` のサーバー用スナップショット）
+- 単位は日付ごとです。項目ごとの既読はありません
 
 ## CI（`.github/workflows/ci.yml`）
 

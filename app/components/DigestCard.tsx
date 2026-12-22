@@ -1,13 +1,15 @@
 import { Link } from "react-router";
 import type { DigestSummary } from "../lib/digest/types";
-import { AiBadge, TodayBadge } from "./Badges";
+import { AiBadge, ReadBadge, TodayBadge } from "./Badges";
 
 export interface DigestCardProps {
   digest: DigestSummary;
   isToday: boolean;
+  /** 既読なら「既読」バッジを出し、見出しを控えめにする（MTH-146） */
+  isRead?: boolean;
 }
 
-export function DigestCard({ digest, isToday }: DigestCardProps) {
+export function DigestCard({ digest, isToday, isRead = false }: DigestCardProps) {
   return (
     <Link
       to={`/digests/${digest.date.iso}`}
@@ -29,10 +31,15 @@ export function DigestCard({ digest, isToday }: DigestCardProps) {
               {digest.date.mobileDateLabel}
             </span>
             {isToday ? <TodayBadge /> : null}
+            {isRead ? <ReadBadge /> : null}
             <AiBadge />
           </div>
 
-          <h2 className="mt-2 text-[18px] font-bold leading-[1.4] text-text-primary transition-colors group-hover:text-accent-default">
+          <h2
+            className={`mt-2 text-[18px] font-bold leading-[1.4] transition-colors group-hover:text-accent-default ${
+              isRead ? "text-text-muted" : "text-text-primary"
+            }`}
+          >
             {digest.title}
           </h2>
 

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import { parseDigestDate } from "../../lib/digest/date";
 import { parseDigestMarkdown } from "../../lib/digest/parser";
 import type { DigestSummary } from "../../lib/digest/types";
+import { READ_DIGESTS_STORAGE_KEY } from "../../lib/read-status/store";
 import Home, { createHomeLoader } from "../home";
 
 const TODAY_ISO = "2026-12-04";
@@ -59,7 +60,10 @@ function renderHome(digests: DigestSummary[], todayIso: string = TODAY_ISO) {
   return render(<Stub initialEntries={["/"]} />);
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 describe("Home route", () => {
   // T19
@@ -169,6 +173,38 @@ describe("Home route", () => {
     expect(
       screen.getByText(/まだダイジェスト記事がありません/),
     ).toBeInTheDocument();
+  });
+});
+
+describe("Home read status (MTH-146)", () => {
+  test("should show the read badge only on digests saved as read", async () => {
+    // Given
+    localStorage.setItem(READ_DIGESTS_STORAGE_KEY, '["2026-12-03"]');
+    const digests = [
+      makeDigest("2026-12-04", SAMPLE_MD_2026_12_04),
+      makeDigest("2026-12-03", SAMPLE_MD_SINGLE_TOPIC),
+    ];
+
+    // When
+    renderHome(digests, TODAY_ISO);
+
+    // Then
+    await screen.findByText("ダイジェスト一覧");
+    const readBadges = screen.getAllByText("既読");
+    expect(readBadges).toHaveLength(1);
+    expect(readBadges[0].closest("a")).toHaveAttribute("href", "/digests/2026-12-03");
+  });
+
+  test("should treat everything as unread when the stored value is broken", async () => {
+    // Given
+    localStorage.setItem(READ_DIGESTS_STORAGE_KEY, "{broken");
+
+    // When
+    renderHome([makeDigest("2026-12-04", SAMPLE_MD_2026_12_04)], TODAY_ISO);
+
+    // Then
+    await screen.findByText("ダイジェスト一覧");
+    expect(screen.queryByText("既読")).not.toBeInTheDocument();
   });
 });
 
