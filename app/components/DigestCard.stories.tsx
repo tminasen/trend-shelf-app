@@ -51,3 +51,17 @@ export const 長い文言: Story = {
     }),
   },
 };
+
+export const 既読: Story = {
+  args: {
+    isRead: true,
+  },
+};
+
+export const 今日の記事を既読: Story = {
+  args: {
+    digest: createTestDigest("2026-12-04"),
+    isToday: true,
+    isRead: true,
+  },
+};

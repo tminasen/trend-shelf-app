@@ -1,8 +1,10 @@
+import { useEffect } from "react";
 import { data, isRouteErrorResponse, Link } from "react-router";
 import arrowLeftIcon from "../assets/icons/arrow-left.svg";
 import infoIcon from "../assets/icons/info.svg";
 import { AiBadge, TodayBadge } from "../components/Badges";
 import { DigestPager } from "../components/DigestPager";
+import { ReadToggle } from "../components/ReadToggle";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
 import {
@@ -17,6 +19,8 @@ import {
 import { renderDigestMarkdown } from "../lib/digest/markdown";
 import { findDigestWithNeighbors } from "../lib/digest/repository";
 import type { DigestDetailData, RenderedDigest } from "../lib/digest/types";
+import { readStatusStore } from "../lib/read-status/store";
+import { useReadDates } from "../lib/read-status/useReadDates";
 import type { Route } from "./+types/digest";
 
 const digestModules = import.meta.glob<string>("/content/digests/*.md", {
@@ -105,6 +109,21 @@ export default function DigestPage({ loaderData }: Route.ComponentProps) {
   const { detail, rendered, todayIso } = loaderData;
   const { digest, prev, next } = detail;
   const isToday = isTodayDigest(digest.date.iso, todayIso);
+  const isRead = useReadDates().has(digest.date.iso);
+
+  // 記事を開いたら既読にする（MTH-146）。前後の記事へ移ったときも、その日付で記録する。
+  // effect はブラウザでだけ動くので、サーバー描画では localStorage に触れない。
+  useEffect(() => {
+    readStatusStore.markRead(digest.date.iso);
+  }, [digest.date.iso]);
+
+  const toggleRead = () => {
+    if (isRead) {
+      readStatusStore.markUnread(digest.date.iso);
+    } else {
+      readStatusStore.markRead(digest.date.iso);
+    }
+  };
 
   return (
     <div className="flex min-h-screen flex-col bg-bg-page">
@@ -139,6 +158,9 @@ export default function DigestPage({ loaderData }: Route.ComponentProps) {
                 <span>
                   {digest.topicCount}トピック · 約{digest.readingTimeMinutes}
                   分で読めます
+                </span>
+                <span className="ml-auto">
+                  <ReadToggle isRead={isRead} onToggle={toggleRead} />
                 </span>
               </div>
             </header>

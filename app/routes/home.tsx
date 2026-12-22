@@ -9,6 +9,7 @@ import {
   loadDigestsFromModules,
 } from "../lib/digest/repository";
 import type { DigestSummary } from "../lib/digest/types";
+import { useReadDates } from "../lib/read-status/useReadDates";
 import type { Route } from "./+types/home";
 
 const digestModules = import.meta.glob<string>("/content/digests/*.md", {
@@ -43,6 +44,7 @@ const PAGE_SIZE = 10;
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { digests, todayIso } = loaderData;
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const readDates = useReadDates();
   const visibleDigests = digests.slice(0, visibleCount);
   const groups = groupDigestsByMonth(visibleDigests);
   const hasMore = visibleCount < digests.length;
@@ -100,6 +102,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                       key={digest.date.iso}
                       digest={digest}
                       isToday={isTodayDigest(digest.date.iso, todayIso)}
+                      isRead={readDates.has(digest.date.iso)}
                     />
                   ))}
                 </div>
